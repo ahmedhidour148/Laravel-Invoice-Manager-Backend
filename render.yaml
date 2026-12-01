@@ -19,6 +19,8 @@ services:
         value: pgsql
       - key: DATABASE_URL
         sync: false
+      - key: DB_URL
+        sync: false
       - key: MAIL_MAILER
         value: smtp
       - key: MAIL_HOST
