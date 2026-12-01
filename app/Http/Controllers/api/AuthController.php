@@ -13,6 +13,7 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
+use Log;
 
 
 class AuthController extends Controller
@@ -26,12 +27,16 @@ class AuthController extends Controller
             'verification_code' => $code,
             'verification_code_expires_at' => Carbon::now()->addMinutes(10)
         ]);
-        Mail::to($user->email)->send(new VerifyEmailCode($code));
+        try {
+            Mail::to($user->email)->send(new VerifyEmailCode($code));
+        } catch (\Throwable $e) {
+            Log::error("verification mail faild for {$user->email}: {$e->getMessage()}");
+        }
         UserRegistered::dispatch($user);
         return response()->json([
             'msg' => 'register successfully and code verfication sent \n check your email for code OTP',
             'data' => $user
-        ]);
+        ], 201);
     }
     public function login(LoginRequest $request)
     {
@@ -97,7 +102,7 @@ class AuthController extends Controller
                 'msg' => 'email is alredy verified.'
             ], 200);
         }
-        $code = random_int(10000, 999999);
+        $code = random_int(100000, 999999);
         $user->update([
             'verification_code' => $code,
             'verification_code_expires_at' => Carbon::now()->addMinutes(10)

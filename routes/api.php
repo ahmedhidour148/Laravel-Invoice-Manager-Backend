@@ -11,7 +11,7 @@ use Ramsey\Uuid\Type\Integer;
 // authentication routes
 Route::post('register', [AuthController::class, 'register'])->middleware('throttle:limit5');
 Route::post('login', [AuthController::class, 'login'])->middleware('throttle:limit5');
-Route::get('logout', [AuthController::class, 'logout'])->middleware('auth:sanctum');
+Route::post('logout', [AuthController::class, 'logout'])->middleware('auth:sanctum');
 
 // clientes route 
 Route::middleware('auth:sanctum')->group(function () {

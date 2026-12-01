@@ -14,12 +14,21 @@ use Ramsey\Uuid\Type\Integer;
 
 class ClientController extends Controller
 {
-    public function index()
-    {
-        $data = Auth::user()->clients()->simplePaginate(10);
-        return ClientResource::collection($data);
+    public function index(Request $request)
+{
+    $query = Auth::user()->clients();
 
+    if ($request->filled('search')) {
+        $search = $request->search;
+        $query->where(function ($q) use ($search) {
+            $q->where('name', 'like', "%{$search}%")
+                ->orWhere('email', 'like', "%{$search}%")
+                ->orWhere('phone', 'like', "%{$search}%");
+        });
     }
+
+    return ClientResource::collection($query->simplePaginate(10));
+}
     public function store(ClientStoreRequest $request)
     {
         $validated = $request->validated();
@@ -37,25 +46,31 @@ class ClientController extends Controller
     }
     public function update(ClientUpdateRequest $request, $ClientId)
     {
-        $client = Auth::user()->clients->where('id', $ClientId)->firstOrFail();
+        /**
+         * @var Client
+         */
+        $client = Auth::user()->clients()->where('id', $ClientId)->firstOrFail();
+        $data = $client->update($request->validated());
+        return response()->json([
+            "msg" => "Client updated successfully",
+            "client" => new ClientResource($client)
+        ], 200);
+    }
+    public function destroy($ClientId)
+    {
+        /**
+         * @var Client
+         */
+        $client = Auth::user()->clients()->where("id", $ClientId)->first();
         if (!$client) {
             return response()->json([
                 "msg" => "Client not found"
             ], 404);
         }
-        $data = $client->update($request->validated());
-        return response()->json([
-            "msg" => "Client updated successfully",
-            "client" => new ClientResource($data)
-        ], 200);
-    }
-    public function destroy($ClientId)
-    {
-        $client = Auth::user()->clients->where('id', $ClientId)->first();
-        if (!$client) {
+        if ($client->invoices()->exists()) {
             return response()->json([
-                "msg" => "Client not found"
-            ], 404);
+                "msg" => "client has invoices , delete them first"
+            ], 422);
         }
         $client->delete();
         return response()->json([

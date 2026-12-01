@@ -4,7 +4,7 @@ namespace App\Http\Requests;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
-
+use Illuminate\Validation\Rule;
 class InvoiceUpdateRequest extends FormRequest
 {
     /**
@@ -23,16 +23,16 @@ class InvoiceUpdateRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'client_id' => 'exists:clients,id',
+            'client_id' => ['sometimes', 'required', Rule::exists('clients', 'id')->where('user_id', $this->user()->id)],
             'title' => 'string|max:255',
-            'status' => 'in:draft,sent,paid ,overdue',
+            'status' => 'in:draft,sent,paid,overdue',
             'issue_date' => 'date',
             'due_date' => 'date|after_or_equal:issue_date',
             // 'total_ammount' => 'numeric|min:0',
             'notes' => 'nullable|string',
             //invoice_item//
             'items' => 'array|min:1',
-            'item.*.id' => 'nullable|exists:invoice_items,id',
+            'items.*.id' => 'nullable|exists:invoice_items,id',
             'items.*.item_name' => 'string|max:255',
             'items.*.quantity' => 'min:1|integer',
             'items.*.price' => 'numeric|min:0',
