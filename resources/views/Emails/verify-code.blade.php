@@ -7,10 +7,10 @@
 </head>
 
 <body>
-    <h2>hello ser </h2>
-    <p> your otp code : </p>
-    <h1>style = "color:blue;">{{ $code }}</h1>
-    <p>this code is valid for ten minuites only </p>
+    <h2> Hello </h2>
+    <p> Your OTP Code: </p>
+    <h1 style="color:red;">{{ $code }}</h1>
+    <p>this code is valid for ten minutes only </p>
 </body>
 
 </html>

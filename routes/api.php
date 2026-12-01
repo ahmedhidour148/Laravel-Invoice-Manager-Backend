@@ -11,7 +11,7 @@ use Ramsey\Uuid\Type\Integer;
 // authentication routes
 Route::post('register', [AuthController::class, 'register'])->middleware('throttle:limit5');
 Route::post('login', [AuthController::class, 'login'])->middleware('throttle:limit5');
-Route::get('logout', [AuthController::class, 'logout'])->middleware('auth:sanctum');
+Route::post('logout', [AuthController::class, 'logout'])->middleware('auth:sanctum');
 
 // clientes route 
 Route::middleware('auth:sanctum')->group(function () {
@@ -35,4 +35,7 @@ Route::middleware('auth:sanctum')->prefix('invoices')->group(function () {
 });
 
 //sending otp code 
-Route::post('verify-email', [AuthController::class, 'verfiyemail']);
+Route::post('verify-email', [AuthController::class, 'verfiyemail'])->middleware('throttle:Limiter-Verfiy-email');
+
+//resending otp code 
+Route::post('resend-code', [AuthController::class, 'resendotpcode'])->middleware('throttle:Limiter-Resend-code');
